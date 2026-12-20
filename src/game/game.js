@@ -348,7 +348,9 @@ export function createGame(I) {
     if (B.state === 'snap') { B.t += dt; if (B.t >= 0.22) { B.state = 'held'; G.carrier = qb; G.sub = 'pocket'; } }
     if (G.play.h && !G.handed && G.sub === 'pocket' && G.carrier === qb) {
       const rb = OFF.find((p) => p.role === G.play.h);
-      if (dist(rb, qb) < 1.35 && G.liveT > 0.3) { G.carrier = rb; G.handed = true; G.sub = 'run'; rb.events.push({ name: 'catch' }); if (userOff) { qb.ctrl = false; rb.ctrl = true; } pop(rb.x, rb.y, 'HANDOFF', C.chalk); }
+      // handoff: vlak langs de QB; pitch (korte worp): binnen 3 yard, achter de line of scrimmage
+      const reach = G.play.pitch ? 3 : 1.35;
+      if (dist(rb, qb) < reach && G.liveT > 0.3 && (!G.play.pitch || rb.x < G.los + 0.5)) { G.carrier = rb; G.handed = true; G.sub = 'run'; rb.events.push({ name: 'catch' }); if (userOff) { qb.ctrl = false; rb.ctrl = true; } pop(rb.x, rb.y, G.play.pitch ? 'PITCH' : 'HANDOFF', C.chalk); }
     }
     for (const p of OFF) {
       if (p === G.carrier) {
